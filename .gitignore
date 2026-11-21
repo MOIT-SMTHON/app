@@ -39,3 +39,7 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Expo CNG: app.json에서 생성
+/android
+/ios
