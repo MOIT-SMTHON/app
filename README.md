@@ -1,18 +1,18 @@
-# MOIT Android App
+# MOIT · App
 
 > **MOIT — MEMORY를 잇다**
 > 장소에 추억을 묻어 두면, 친구가 그곳에 가까워질수록 추억이 단계적으로 드러나는 **위치 기반 타임캡슐** 서비스의 안드로이드 앱입니다.
 
 > [!NOTE]
-> 2026년 11월 SMTHON 해커톤 결과물입니다. 해커톤이 끝나 서버와 웹, 빌드 배포(Expo EAS)를 모두 내렸습니다.
+> 2026년 11월 SMTHON 해커톤 결과물입니다. 해커톤이 끝나 배포 환경은 모두 내렸고, [로컬에서 실행](#실행)할 수 있습니다. 서비스 소개와 화면은 [MOIT-SMTHON](https://github.com/MOIT-SMTHON)에 있습니다.
 
-| 저장소 | 역할 |
-|---|---|
-| **app** (여기) | 안드로이드 앱 (웹뷰 + 백그라운드 지오펜스 알림) |
-| [web](https://github.com/MOIT-SMTHON/web) | React PWA, 카카오맵 지도 화면 |
-| [server](https://github.com/MOIT-SMTHON/server) | Spring Boot API, 거리 단계 판정 (전체 아키텍처는 여기) |
+| 저장소 | 역할 | 스택 |
+|---|---|---|
+| [server](https://github.com/MOIT-SMTHON/server) | Spring Boot API, 거리 단계 판정, 잠금, 미디어 서명 URL | Java 21 · Spring Boot 4.2 · PostgreSQL 17 |
+| [web](https://github.com/MOIT-SMTHON/web) | PWA, 카카오맵 지도 화면 (iPhone·Android 공용 화면) | React 19 · Vite 8 · TypeScript |
+| **app** (여기) | 안드로이드 앱 (웹뷰 + 백그라운드 지오펜스 알림) | React Native · Expo |
 
-## 이 앱이 하는 일
+## 하는 일
 
 화면은 웹을 **웹뷰로 그대로 띄우고**, 웹이 할 수 없는 일만 네이티브로 처리합니다. 화면을 한 번 만들어 웹과 앱에서 함께 쓰기 위한 구조입니다.
 
@@ -26,7 +26,9 @@
 
 웹과 주고받는 메시지 규약은 [web/docs/app-bridge.md](https://github.com/MOIT-SMTHON/web/blob/main/docs/app-bridge.md)에 있습니다.
 
-## 앱이 꺼져 있어도 오는 알림: 지오펜스
+## 기술적으로 고민한 부분
+
+### 앱이 꺼져 있어도 오는 알림: 지오펜스
 
 ```
 1. 서버에서 주변 10km 안 "아직 안 연 친구 추억" 목록을 받음 (GET /capsules/watch)
@@ -50,7 +52,30 @@
 
 ## 기술 스택
 
-React Native · Expo (expo-location, expo-task-manager, expo-notifications, expo-secure-store) · react-native-webview · EAS Build
+| 영역 | 사용 |
+|---|---|
+| 언어·프레임워크 | TypeScript, React Native, Expo |
+| 화면 | react-native-webview ([web](https://github.com/MOIT-SMTHON/web)을 그대로 띄움) |
+| 위치·백그라운드 | expo-location (지오펜싱), expo-task-manager |
+| 알림·저장 | expo-notifications (로컬 알림), expo-secure-store (토큰) |
+| 빌드 | EAS Build |
+
+## 폴더 구조
+
+```
+App.tsx                 웹뷰, 웹 ↔ 앱 메시지, 위치·나침반 전달, 알림 → 추억 이동
+src/
+├─ config.ts            웹·서버 주소
+├─ PermissionIntro.tsx  권한 안내 화면
+├─ permissions.ts       권한 요청 순서, 배터리 최적화 안내
+├─ storage.ts           토큰·알림 기록 저장
+└─ geofence/
+   ├─ sync.ts           지오펜스 등록·갱신·해제
+   ├─ task.ts           백그라운드 작업 (앱이 꺼져 있어도 실행)
+   ├─ notify.ts         근처 발견 로컬 알림 (묶기·6시간 제한)
+   └─ constants.ts      반경·개수 상수
+scripts/                지오펜스·알림 로직 테스트, 아이콘 생성
+```
 
 ## 실행
 
